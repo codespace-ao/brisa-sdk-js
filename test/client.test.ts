@@ -275,3 +275,32 @@ describe('Retry-After', () => {
     expect(parseRetryAfter('Thu, 12 Nov 2026 10:00:30 GMT', now)).toBe(30)
   })
 })
+
+describe('filiais', () => {
+  it('envia a filial do cliente e deixa o pedido escolher outra', async () => {
+    const { fn, calls } = mockFetch(
+      new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } }),
+      new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } }),
+    )
+    const brisa = new Brisa({ apiKey: 'brk_test1234567890', fetch: fn, branch: 'LOBITO' })
+    await brisa.branches.list()
+    await brisa.branches.list({ branch: 'SEDE' })
+    expect(calls[0]?.headers['x-brisa-branch']).toBe('LOBITO')
+    expect(calls[1]?.headers['x-brisa-branch']).toBe('SEDE')
+  })
+
+  it('transfere stock com chave de idempotência', async () => {
+    const { fn, calls } = mockFetch(
+      new Response(JSON.stringify({ documentId: 1, documentNo: 'GT GT2026/1', from: 'SEDE', to: 'LOBITO', movementStart: '2026-12-02T10:00:00Z', value: 0 }), {
+        status: 201,
+        headers: { 'content-type': 'application/json' },
+      }),
+    )
+    const brisa = new Brisa({ apiKey: 'brk_test1234567890', fetch: fn })
+    const t = await brisa.stock.transfer({ to: 'LOBITO', lines: [{ productCode: 'A', quantity: 2 }] })
+    expect(t.documentNo).toBe('GT GT2026/1')
+    expect(calls[0]?.method).toBe('POST')
+    expect(calls[0]?.url).toContain('/api/v1/stock/transfers')
+    expect(calls[0]?.headers['idempotency-key']).toMatch(/^brisa-js-/)
+  })
+})
