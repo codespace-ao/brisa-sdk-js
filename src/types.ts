@@ -155,6 +155,8 @@ export interface ListDocumentsParams extends PageParams {
   /** Emitidos até (AAAA-MM-DD). */
   to?: string
   customerTaxId?: string
+  /** Código(s) de filial, separados por vírgula: os documentos emitidos lá (os anteriores às filiais contam como da Sede). */
+  branch?: string
   /** Texto livre. */
   q?: string
   sort?: Open<'id' | 'number' | 'issueDate' | 'systemEntry' | 'gross' | 'net' | 'customerName' | 'type' | 'amountDue' | 'state'>
@@ -482,6 +484,8 @@ export interface ListProductsParams extends PageParams {
 
 export interface StockMovementRequest {
   type: 'in' | 'out' | 'adjustment'
+  /** Código do armazém; sem ele, o da filial do pedido. */
+  warehouse?: string
   quantity: number
   reason: string
 }
@@ -610,4 +614,53 @@ export interface Problem {
   metric?: string
   limit?: number
   [extra: string]: unknown
+}
+
+/** Uma filial (estabelecimento) da empresa. */
+export interface Branch {
+  code: string
+  name: string
+  address?: string
+  city?: string
+  phone?: string
+  /** O número de estabelecimento que a AGT atribuiu. */
+  agtEstablishmentNumber?: string
+  headOffice: boolean
+  active: boolean
+  warehouseCode: string
+}
+
+export interface BranchInput {
+  name: string
+  address?: string
+  city?: string
+  phone?: string
+  agtEstablishmentNumber?: string
+}
+
+/** O stock de um produto num armazém (`GET /api/v1/products/{code}/levels`). */
+export interface WarehouseLevel {
+  warehouse: string
+  branch: string
+  branchName: string
+  headOffice: boolean
+  quantity: number
+}
+
+export interface StockTransferRequest {
+  /** Filial de origem; sem ela, a filial do pedido. */
+  from?: string
+  to: string
+  /** Início do transporte (ISO 8601); por omissão, agora. */
+  movementStart?: string
+  lines: Array<{ productCode: string; quantity: number }>
+}
+
+export interface StockTransfer {
+  documentId: number
+  documentNo: string
+  from: string
+  to: string
+  movementStart: string
+  value: number
 }

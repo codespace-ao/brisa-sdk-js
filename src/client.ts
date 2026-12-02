@@ -1,4 +1,5 @@
 import { type ApiResponse, type BrisaOptions, HttpClient, type RateLimit, type Request, type RequestOptions } from './http.js'
+import { Branches, Stock } from './resources/branches.js'
 import { Documents } from './resources/documents.js'
 import { Catalog, Clients, Products, Saft } from './resources/others.js'
 import type { BankDetails, Company, Me } from './types.js'
@@ -19,6 +20,8 @@ export class Brisa {
   readonly products: Products
   readonly catalog: Catalog
   readonly saft: Saft
+  readonly branches: Branches
+  readonly stock: Stock
   /** Verificação de webhooks (também exportada como `verifyWebhook`). */
   static readonly webhooks = { verify: verifyWebhook }
   private readonly http: HttpClient
@@ -30,6 +33,8 @@ export class Brisa {
     this.products = new Products(this.http)
     this.catalog = new Catalog(this.http)
     this.saft = new Saft(this.http)
+    this.branches = new Branches(this.http)
+    this.stock = new Stock(this.http)
   }
 
   get baseUrl(): string {

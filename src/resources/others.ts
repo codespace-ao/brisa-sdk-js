@@ -16,6 +16,7 @@ import type {
   SaftExport,
   StockLevel,
   StockMovementRequest,
+  WarehouseLevel,
 } from '../types.js'
 
 const seg = (v: number | string) => encodeURIComponent(String(v))
@@ -98,6 +99,11 @@ export class Products {
 
   listAll(params: ListProductsParams = {}, options?: RequestOptions): AsyncGenerator<Product, void, undefined> {
     return paginate((p) => this.list(p, options), params)
+  }
+
+  /** O stock do produto em cada armazém (filial). */
+  async levels(code: string, options?: RequestOptions): Promise<WarehouseLevel[]> {
+    return (await this.http.request<WarehouseLevel[]>({ method: 'GET', path: `/api/v1/products/${seg(code)}/levels` }, options)).data
   }
 
   /** Entrada, saída ou acerto de stock. Permissão `stock.adjust`. */

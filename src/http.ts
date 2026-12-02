@@ -19,6 +19,8 @@ export interface BrisaOptions {
   fetch?: typeof fetch
   /** Cabeçalhos acrescentados a todos os pedidos. */
   headers?: Record<string, string>
+  /** Código da filial onde trabalha (`X-Brisa-Branch`): os documentos saem na série dela e movem o stock do seu armazém. Sem ele, a Sede. */
+  branch?: string
 }
 
 export interface RequestOptions {
@@ -28,6 +30,8 @@ export interface RequestOptions {
   timeoutMs?: number
   maxRetries?: number
   headers?: Record<string, string>
+  /** A filial deste pedido (`X-Brisa-Branch`), por cima da indicada no cliente. */
+  branch?: string
 }
 
 export interface RateLimit {
@@ -114,6 +118,7 @@ export class HttpClient {
   private readonly maxRetryDelayMs: number
   private readonly fetchImpl: typeof fetch
   private readonly headers: Record<string, string>
+  private readonly branch?: string
   /** Os limites de pedidos da última resposta. */
   lastRateLimit?: RateLimit
 
@@ -129,6 +134,7 @@ export class HttpClient {
     if (!f) throw new BrisaError('Não há fetch neste ambiente: use Node.js 18+ ou passe { fetch }.')
     this.fetchImpl = f
     this.headers = options.headers ?? {}
+    this.branch = options.branch
   }
 
   url(path: string, query?: object): string {
@@ -152,6 +158,8 @@ export class HttpClient {
       ...options.headers,
     }
     if (!(globalThis as { window?: unknown }).window) headers['User-Agent'] = `brisa-sdk-js/${VERSION}`
+    const branch = options.branch ?? this.branch
+    if (branch) headers['X-Brisa-Branch'] = branch
     if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey
     let body: string | undefined
     if (req.body !== undefined) {
