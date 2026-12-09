@@ -8,7 +8,7 @@ Requer a API de 9 de dezembro de 2026 ou posterior para o que é novo; o resto c
 
 ### Impacto médio: regime de exclusão do IVA
 
-Numa empresa com `ivaRegime: "exclusao"`, a API recusa (`422`, `field: "taxes"`) uma linha com IVA cobrado e aplica `M04` às linhas isentas sem motivo. Se a sua integração enviava IVA a 14 % para uma empresa nesse regime, passe a enviar o IVA isento (ou só `productCode`). `Company.ivaRegime` é agora do tipo `IvaRegime`.
+Numa empresa com `ivaRegime: "exclusao"`, a API recusa (`422`, `field: "taxes"`) uma linha com IVA cobrado e aplica `M04` às linhas isentas sem motivo. Se a sua integração enviava IVA a 14 % para uma empresa nesse regime, passe a enviar o IVA isento (ou só `productCode`). No SDK de JavaScript, `Company.ivaRegime` é agora do tipo `IvaRegime`.
 
 ### Impacto baixo: tipos, pré-visualização e verbas do selo
 
