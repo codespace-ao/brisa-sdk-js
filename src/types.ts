@@ -23,8 +23,8 @@ type Open<T extends string> = T | (string & {})
 
 // ---------------------------------------------------------------- documentos
 
-/** Tipos que se emitem com `documents.issue`. */
-export type IssuableDocumentType = 'FT' | 'FR' | 'TV' | 'PF'
+/** Tipos que se emitem com `documents.issue`: quais estão abertos para a empresa diz `documents.types()`. */
+export type IssuableDocumentType = Open<'FT' | 'FR' | 'TV' | 'PF'>
 /** Todos os tipos: os recibos (`RC`, `RG`) e as notas de crédito (`NC`) nascem dos pagamentos e das anulações. */
 export type DocumentType = Open<IssuableDocumentType | 'RC' | 'RG' | 'NC'>
 export type DocumentState = Open<'issued' | 'paid' | 'cancelled' | 'rectified'>
@@ -663,4 +663,64 @@ export interface StockTransfer {
   to: string
   movementStart: string
   value: number
+}
+
+// ---------------------------------------------------------------- regime, tipos e pré-visualização
+
+/** O regime de IVA da empresa. */
+export type IvaRegime = Open<'geral' | 'simplificado' | 'exclusao'>
+
+/** Um tipo de documento e se esta empresa o pode emitir agora (`GET /api/v1/documents/types`): os ecrãs tiram daqui as escolhas. */
+export interface DocumentTypeInfo {
+  /** Ex.: `FT`. */
+  code: string
+  /** Ex.: `Factura`. */
+  title: string
+  /** `true` se a empresa o pode emitir agora com `documents.issue`. */
+  open: boolean
+  /** Porque não está aberto (quando `open` é `false`). */
+  closedReason: string | null
+  /** Exige um cliente com NIF. */
+  requiresIdentifiedCustomer: boolean
+  /** Pago no ato (leva `payment`). */
+  paidAtIssue: boolean
+  /** Fica em dívida e é liquidado por recibo. */
+  settledByReceipt: boolean
+  /** Pode ser anulado por nota de crédito. */
+  creditable: boolean
+  /** Mexe no stock. */
+  movesStock: boolean
+}
+
+/** O pedido de `documents.preview`: as linhas e o cliente, como em `documents.issue`. */
+export interface PreviewDocumentRequest {
+  clientId?: number
+  customer?: IssueDocumentRequest['customer']
+  lines: DocumentLineInput[]
+  settlementAmount?: number
+}
+
+/** Uma linha tal como a API a emitiria. */
+export interface PreviewLine {
+  lineNumber: number
+  discountAmount: number
+  netTotal: number
+  taxTotal: number
+  retentionAmount: number
+  grossTotal: number
+  ivaPercentage: number | null
+  exemptionCode: string | null
+}
+
+/** Os totais que a API emitiria (nada é gravado). */
+export interface DocumentPreview {
+  lines: PreviewLine[]
+  totals: { subtotal: number; totalDiscount: number; netTotal: number; taxPayable: number; grossTotal: number; retention: number; payable: number }
+}
+
+/** Uma verba do Imposto de Selo aceite pela AGT e a sua taxa. */
+export interface StampVerba {
+  /** Ex.: `23.3`. */
+  verba: string
+  percentage: number
 }

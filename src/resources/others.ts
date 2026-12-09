@@ -14,6 +14,7 @@ import type {
   Product,
   ProductInput,
   SaftExport,
+  StampVerba,
   StockLevel,
   StockMovementRequest,
   WarehouseLevel,
@@ -125,6 +126,11 @@ export class Catalog {
   /** Os motivos de isenção `M00`…`M94` aceites pela AGT. */
   async exemptionReasons(options?: RequestOptions): Promise<ExemptionReason[]> {
     return (await this.http.request<ExemptionReason[]>({ method: 'GET', path: '/api/v1/catalog/exemption-reasons' }, options)).data
+  }
+
+  /** As verbas do Imposto de Selo aceites pela AGT, com a taxa: um imposto `IS` tem de ser uma destas. */
+  async stampVerbas(options?: RequestOptions): Promise<StampVerba[]> {
+    return (await this.http.request<StampVerba[]>({ method: 'GET', path: '/api/v1/catalog/stamp-verbas' }, options)).data
   }
 
   async categories(options?: RequestOptions): Promise<Category[]> {

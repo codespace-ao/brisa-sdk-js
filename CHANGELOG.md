@@ -2,6 +2,14 @@
 
 Todas as alterações relevantes deste pacote. Segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.4.0] - 2026-12-09
+
+- `documents.types()`: os tipos de documento e se a empresa os pode emitir agora (`open`, `closedReason`, e o que cada um exige).
+- `documents.preview()`: os totais que a API emitiria para as linhas, sem gravar nada.
+- `catalog.stampVerbas()`: as verbas do Imposto de Selo aceites pela AGT, com a taxa.
+- Regime de exclusão do IVA: `Company.ivaRegime` tipado (`geral`, `simplificado`, `exclusao`); documentado que a API aplica `M04` e recusa IVA cobrado nesse regime.
+- Requer a API de 9 de dezembro de 2026 ou posterior para o que é novo; o resto continua a funcionar contra uma anterior.
+
 ## [0.3.0] - 2026-12-02
 
 - Filiais: `brisa.branches` (`list`, `get`, `create`, `update`, `setActive`); a opção `branch` do cliente e de cada pedido envia `X-Brisa-Branch` (série e armazém da filial); filtro `branch` nas listas de documentos.

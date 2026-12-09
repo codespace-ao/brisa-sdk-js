@@ -7,7 +7,9 @@ import type {
   DocumentDetail,
   DocumentExport,
   DocumentHistory,
+  DocumentPreview,
   DocumentSummary,
+  DocumentTypeInfo,
   GlobalPaymentRequest,
   IssueDocumentRequest,
   IssuedDocument,
@@ -16,6 +18,7 @@ import type {
   PayDocumentRequest,
   PaymentResult,
   PdfOptions,
+  PreviewDocumentRequest,
   RectifyDocumentRequest,
   SendDocumentRequest,
   SendResult,
@@ -29,9 +32,22 @@ const withKey = (o: RequestOptions = {}): RequestOptions => ({ ...o, idempotency
 export class Documents {
   constructor(private readonly http: HttpClient) {}
 
-  /** Emite `FT`, `FR`, `TV` ou `PF` (`POST /api/v1/documents`). Permissão `invoices.issue`. */
+  /** Emite um documento (`POST /api/v1/documents`): os tipos abertos para a empresa estão em `types()`. Permissão `invoices.issue`. */
   async issue(body: IssueDocumentRequest, options?: RequestOptions): Promise<IssuedDocument> {
     return (await this.http.request<IssuedDocument>({ method: 'POST', path: '/api/v1/documents', body }, withKey(options))).data
+  }
+
+  /**
+   * Os totais que a API emitiria para estas linhas, sem gravar nada (`POST /api/v1/documents/preview`): mostre estes, não uma soma sua.
+   * Permissão `invoices.create`, `invoices.issue` ou `pos.use`.
+   */
+  async preview(body: PreviewDocumentRequest, options?: RequestOptions): Promise<DocumentPreview> {
+    return (await this.http.request<DocumentPreview>({ method: 'POST', path: '/api/v1/documents/preview', body }, options)).data
+  }
+
+  /** Os tipos de documento e se a empresa os pode emitir agora (`GET /api/v1/documents/types`). */
+  async types(options?: RequestOptions): Promise<DocumentTypeInfo[]> {
+    return (await this.http.request<DocumentTypeInfo[]>({ method: 'GET', path: '/api/v1/documents/types' }, options)).data
   }
 
   /** Uma página de documentos, do mais recente para o mais antigo. Permissão `invoices.view`. */
