@@ -1,6 +1,6 @@
 {
   "name": "brisa-sdk",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "SDK oficial da API Brisa (faturação certificada AGT, Angola) para Node.js e TypeScript.",
   "license": "MIT",
   "author": "Codespace <geral@codespace.ao>",
