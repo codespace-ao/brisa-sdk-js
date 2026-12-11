@@ -13,6 +13,11 @@ export class Branches {
     return (await this.http.request<Branch[]>({ method: 'GET', path: '/api/v1/branches' }, options)).data
   }
 
+  /** As filiais em que esta chave (ou pessoa) pode trabalhar: `GET /branches/mine`. Numa filial fora desta lista a API responde 403. */
+  async mine(options?: RequestOptions): Promise<Branch[]> {
+    return (await this.http.request<Branch[]>({ method: 'GET', path: '/api/v1/branches/mine' }, options)).data
+  }
+
   async get(code: string, options?: RequestOptions): Promise<Branch> {
     return (await this.http.request<Branch>({ method: 'GET', path: `/api/v1/branches/${seg(code)}` }, options)).data
   }

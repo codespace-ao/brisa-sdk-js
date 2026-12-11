@@ -588,7 +588,15 @@ export interface WebhookEvent<D = Record<string, unknown>> {
   createdAt: string
   /** A empresa (na sandbox, o identificador da sandbox). */
   tenant: string
-  data: D
+  /** `data.branch`: a filial do documento ou do movimento (desde a API v1.2.0). */
+  data: D & { branch?: WebhookBranch }
+}
+
+/** A filial num evento de webhook. */
+export interface WebhookBranch {
+  id: number
+  code: string
+  name: string
 }
 
 /** O `data` de `document.issued`. */
